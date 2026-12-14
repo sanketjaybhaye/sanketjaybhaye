@@ -49,10 +49,30 @@ FONT = "'Courier New', Courier, monospace"
 LANGS = {"Python": "#3776ab", "Shell": "#89e051", "JavaScript": "#f1e05a", "C": "#555555", "HTML": "#e34c26",
          "TypeScript": "#3178c6", "Java": "#b07219", "C++": "#f34b7d", "Go": "#00ADD8", "Rust": "#dea584"}
 
+import base64
+PIX = "font-family=\"'Silkscreen','Courier New',monospace\""
+_FD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts")
+def _face(w, fn):
+    try:
+        b = base64.b64encode(open(os.path.join(_FD, fn), "rb").read()).decode()
+        return f"@font-face{{font-family:'Silkscreen';font-weight:{w};src:url(data:font/woff;base64,{b}) format('woff')}}"
+    except OSError:
+        return ""
+FONTFACE = _face(400, "Silkscreen-Regular.woff") + _face(700, "Silkscreen-Bold.woff")
+def text_w(t, size, bold=False, ls=0):
+    """Rendered width of Silkscreen text (so cursors/lines line up)."""
+    try:
+        from fontTools.ttLib import TTFont
+        f = TTFont(os.path.join(_FD, "Silkscreen-%s.woff" % ("Bold" if bold else "Regular")))
+        cm, hm, u = f.getBestCmap(), f["hmtx"], f["head"].unitsPerEm
+        return sum(hm[cm.get(ord(c), ".notdef")][0] for c in t) * size / u + ls * len(t)
+    except Exception:
+        return len(t) * (size * 0.8 + ls)
+
 RM = "@media (prefers-reduced-motion: reduce){*{animation:none!important}}"
 def svg(w, h, body, css=""):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
-            f'font-family="{FONT}"><style>{css}{RM}</style>{body}</svg>')
+            f'font-family="{FONT}"><style>{FONTFACE if "Silkscreen" in body else ""}{css}{RM}</style>{body}</svg>')
 
 def write(name, content):
     with open(f"assets/{name}", "w", encoding="utf-8") as f:
@@ -171,8 +191,8 @@ def room():
     o.append(R(19, 15, 1, 17, "#0b0f14")); o.append(R(9, 23, 22, 1, "#0b0f14"))
     o.append(R(7, 33, 26, 1, "#6b4a35")); o.append(R(7, 34, 26, 1, "#4a3224"))
     # sign
-    o.append(R(39, 7, 22, 6, "#0b0f14")); o.append(R(40, 8, 20, 4, "#f3e9d2"))
-    o.append(f'<text x="{50*U}" y="{11*U-3}" text-anchor="middle" font-size="26" font-weight="bold" letter-spacing="4" fill="#111">{escape(SIGN_TEXT)}</text>')
+    o.append(R(37, 6, 26, 7, "#0b0f14")); o.append(R(38, 7, 24, 5, "#f3e9d2"))
+    o.append(f'<text x="{50*U}" y="{11*U-2}" text-anchor="middle" {PIX} font-size="32" font-weight="bold" letter-spacing="4" fill="#111">{escape(SIGN_TEXT)}</text>')
     # clock with ticking second hand
     o.append(f'<circle cx="{84*U}" cy="{11*U}" r="{3*U}" fill="#f3e9d2" stroke="#0b0f14" stroke-width="5"/>'
              f'<path d="M{84*U} {11*U} L{84*U} {9*U} M{84*U} {11*U} L{86*U} {11.8*U}" stroke="#111" stroke-width="4" stroke-linecap="square"/>'
@@ -218,8 +238,8 @@ def room():
 
 # ───────────────────────── sections ─────────────────────────
 def heading(text):
-    end = 2 + (len(text) + 2) * 16.2
-    return svg(800, 40, f'<text x="2" y="28" font-size="22" font-weight="bold" letter-spacing="3" fill="{GREEN}">&gt; {escape(text)}</text>'
+    end = 4 + text_w("> " + text, 22, True, 3) + 6
+    return svg(800, 40, f'<text x="2" y="28" {PIX} font-size="22" font-weight="bold" letter-spacing="3" fill="{GREEN}">&gt; {escape(text)}</text>'
                         f'<g class="bl"><rect x="{end:.1f}" y="10" width="12" height="20" fill="{GREEN}"/></g>'
                         f'<line x1="{end+30:.1f}" y1="22" x2="798" y2="22" stroke="{BORDER}" stroke-width="2" stroke-dasharray="4 6"/>',
                ".bl{animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}")
@@ -229,8 +249,8 @@ def stats(d):
     b = [f'<rect x="1" y="1" width="798" height="98" rx="12" fill="{CARD}" stroke="{BORDER}" stroke-width="2"/>']
     for i, (v, l) in enumerate(items):
         x = 28 + i * 195
-        b.append(f'<g class="rise" style="animation-delay:{i*0.15}s"><text x="{x}" y="56" font-size="44" font-weight="bold" fill="{TXT}">{v}</text>'
-                 f'<text x="{x}" y="82" font-size="15" letter-spacing="2" fill="{MUTE}">{l}</text></g>')
+        b.append(f'<g class="rise" style="animation-delay:{i*0.15}s"><text x="{x}" y="56" {PIX} font-size="42" font-weight="bold" fill="{TXT}">{v}</text>'
+                 f'<text x="{x}" y="84" {PIX} font-size="14" letter-spacing="2" fill="{MUTE}">{l}</text></g>')
     return svg(800, 100, "".join(b), ".rise{animation:rise .8s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}")
 
 def sprite(name, x, y, cell=9):
@@ -261,7 +281,7 @@ def projects(d):
         x, y = (i % 2) * 405, (i // 2) * 150
         b.append(f'<g class="rise" style="animation-delay:{i*0.18}s"><rect x="{x+1}" y="{y+1}" width="392" height="136" rx="12" fill="{CARD}" stroke="{BORDER}" stroke-width="2"/>')
         b.append(sprite(name, x + 20, y + 20))
-        b.append(f'<text x="{x+118}" y="{y+36}" font-size="17" font-weight="bold" fill="{TXT}">{escape(name)}</text>')
+        b.append(f'<text x="{x+118}" y="{y+36}" {PIX} font-size="16" font-weight="bold" fill="{TXT}">{escape(name)}</text>')
         for j, ln in enumerate(wrap(desc)):
             b.append(f'<text x="{x+118}" y="{y+60+j*16}" font-size="12" fill="{MUTE}">{escape(ln)}</text>')
         b.append(f'<polygon transform="translate({x+20},{y+104})" points="8,0 10,5.5 16,6 11.5,9.8 13,15.5 8,12.3 3,15.5 4.5,9.8 0,6 6,5.5" fill="{GREEN}"/>'
@@ -287,8 +307,8 @@ def activity(d):
         if idx == len(days) - 1:
             b.append(f'<rect class="now" x="{29+w*13}" y="{29+r*19}" width="13" height="17" rx="3" fill="none" stroke="{GREEN}" stroke-width="2"/>')
     for i, (l, v) in enumerate([("CURRENT STREAK", f'{d["current"]} days'), ("BEST STREAK", f'{d["best"]} days'), ("THIS YEAR", d["year"])]):
-        b.append(f'<text x="540" y="{50+i*52}" font-size="12" letter-spacing="2" fill="{MUTE}">{l}</text>'
-                 f'<text x="540" y="{74+i*52}" font-size="26" font-weight="bold" fill="{TXT}">{v}</text>')
+        b.append(f'<text x="540" y="{50+i*52}" {PIX} font-size="12" letter-spacing="2" fill="{MUTE}">{l}</text>'
+                 f'<text x="540" y="{76+i*52}" {PIX} font-size="26" font-weight="bold" fill="{TXT}">{v}</text>')
     return svg(800, 200, "".join(b), ".c{animation:cf .6s ease-out both}@keyframes cf{from{opacity:0}to{opacity:1}}"
                ".now{animation:np 1.4s ease-in-out infinite alternate}@keyframes np{from{opacity:.15}to{opacity:1}}")
 
