@@ -6,18 +6,7 @@
 
 <img src="assets/h-about.svg" alt="About" width="100%">
 
-<table>
-  <tr>
-    <td valign="top">
-      <h2>sanket</h2>
-      <p>CS student &amp; ethical hacker. Building recon tools in Python and Shell.</p>
-      <p>🐧 Kali Linux daily driver<br>🔐 Web pentesting, OSINT, CTFs<br>🤝 Open to collaborate on security tools</p>
-    </td>
-    <td align="right" width="140">
-      <img src="https://github.com/sanketjaybhaye.png?size=240" width="120" alt="sanket avatar">
-    </td>
-  </tr>
-</table>
+<img src="assets/about.svg" alt="About sanket: ethical hacker and CS student" width="100%">
 
 <img src="assets/stats.svg" alt="GitHub stats" width="100%">
 

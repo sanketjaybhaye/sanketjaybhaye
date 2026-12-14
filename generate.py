@@ -27,9 +27,16 @@ FOCUS = [("Web Application Pentesting", 80), ("Network Security & Enumeration", 
 BOOKS = ["#3776ab", "#4eaa25", "#00599c", "#f7df1e", "#e34c26", "#9b59b6", "#e74c3c"]
 BIO = "CS student & ethical hacker. Building recon tools in Python and Shell."
 ABOUT_LINES = ["Kali Linux daily driver", "Web pentesting, OSINT, CTFs"]
+ABOUT_ROWS = [("role", "Ethical hacker & CS student"),
+              ("focus", "Web pentesting · OSINT · Recon automation"),
+              ("os", "Kali Linux (home sweet home)")]
+STATUS = "open to collaborate on security tools"
+CHIPS = [("Python", "#3776ab"), ("Bash", "#4eaa25"), ("C", "#00599c"), ("JavaScript", "#f1e05a"),
+         ("Nmap", "#0078d4"), ("Burp Suite", "#ff6633"), ("Metasploit", "#e34f26"), ("Wireshark", "#1679a7"), ("Docker", "#2496ed")]
 FEATURED = []          # e.g. ["RoboRecon", "Hacking_Stuff"]; empty = top 4 by stars
 # Fallback data used when the GitHub API is unreachable
 FALLBACK = dict(followers=5, repos=13, stars=24, commits=0, prs=0, best=0, current=0, year=0,
+                latest="RoboRecon", avatar=None,
                 projects=[("RoboRecon", "Advanced recon framework: robots.txt, sitemap and hidden URL discovery.", 3, "Python"),
                           ("Hacking_Stuff", "Scripts and resources for ethical hacking beginners.", 3, "Shell"),
                           ("portfolio", "Hacker styled portfolio website.", 2, "JavaScript"),
@@ -68,6 +75,14 @@ def load():
         repos = gh(f"https://api.github.com/users/{USERNAME}/repos?per_page=100&type=owner")
         own = [r for r in repos if not r["fork"] and r["name"].lower() != USERNAME.lower()]
         d.update(followers=u["followers"], repos=u["public_repos"], stars=sum(r["stargazers_count"] for r in repos))
+        if own: d["latest"] = max(own, key=lambda r: r["pushed_at"])["name"]
+        try:
+            import base64
+            rq = urllib.request.Request(u["avatar_url"] + ("&" if "?" in u["avatar_url"] else "?") + "s=240", headers={"User-Agent": "profile-gen"})
+            with urllib.request.urlopen(rq, timeout=20) as r:
+                mime = r.headers.get_content_type(); d["avatar"] = f"data:{mime};base64," + base64.b64encode(r.read()).decode()
+        except Exception as e:
+            print("avatar fetch failed, using sprite:", e)
         pick = [r for r in own if r["name"] in FEATURED] if FEATURED else sorted(own, key=lambda r: -r["stargazers_count"])[:4]
         if pick:
             d["projects"] = [(r["name"], r["description"] or "No description yet.", r["stargazers_count"], r["language"] or "") for r in pick]
@@ -309,9 +324,52 @@ def focus():
     return svg(800, h, "".join(b), ".bar{transform-box:fill-box;transform-origin:0 50%;animation:gr 1.4s cubic-bezier(.2,.8,.2,1) both}"
                                     "@keyframes gr{from{transform:scaleX(0)}to{transform:scaleX(1)}}")
 
+def about(d):
+    css = (".rise{opacity:0;animation:rise .6s ease-out forwards}@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}"
+           ".late{opacity:0;animation:late .01s linear forwards}@keyframes late{to{opacity:1}}"
+           ".bl{animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}"
+           ".pulse{transform-box:fill-box;transform-origin:center;animation:pu 1.6s ease-in-out infinite}@keyframes pu{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.7);opacity:.35}}"
+           ".scan{animation:sc 3.2s linear infinite}@keyframes sc{from{transform:translateY(-6px)}to{transform:translateY(162px)}}")
+    cmd = "sanket@kali:~$ cat about_me.txt"; cw = 9; n = len(cmd)
+    vals = ";".join(str(k * cw) for k in range(n + 1))
+    b = [f'<rect x="1" y="1" width="798" height="338" rx="12" fill="{CARD}" stroke="{BORDER}" stroke-width="2"/>',
+         f'<path d="M1 40H799" stroke="{BORDER}" stroke-width="2"/>',
+         '<circle cx="24" cy="21" r="6" fill="#ff5f56"/><circle cx="44" cy="21" r="6" fill="#ffbd2e"/><circle cx="64" cy="21" r="6" fill="#27c93f"/>',
+         f'<text x="400" y="26" text-anchor="middle" font-size="13" fill="{MUTE}">{USERNAME}@kali: ~/about</text>',
+         f'<defs><clipPath id="ty"><rect x="28" y="62" height="26" width="0"><animate attributeName="width" values="{vals}" calcMode="discrete" dur="1.6s" fill="freeze"/></rect></clipPath>'
+         f'<clipPath id="av"><rect x="600" y="62" width="160" height="160" rx="10"/></clipPath></defs>',
+         f'<text clip-path="url(#ty)" x="28" y="80" font-size="15" font-weight="bold" fill="{GREEN}" xml:space="preserve">{escape(cmd)}</text>',
+         f'<g class="late" style="animation-delay:1.7s"><g class="bl"><rect x="{28+n*cw+3}" y="66" width="9" height="16" fill="{GREEN}"/></g></g>']
+    rows = list(ABOUT_ROWS) + [("working on", d.get("latest", ""))]
+    for i, (k, v) in enumerate(rows):
+        y = 118 + i * 30
+        b.append(f'<g class="rise" style="animation-delay:{1.8+i*0.25}s"><text x="28" y="{y}" font-size="15" fill="{GREEN}">{escape(k)}</text>'
+                 f'<text x="170" y="{y}" font-size="15" fill="{TXT}">{escape(v)}</text></g>')
+    y = 118 + len(rows) * 30
+    b.append(f'<g class="rise" style="animation-delay:{1.8+len(rows)*0.25}s"><text x="28" y="{y}" font-size="15" fill="{GREEN}">status</text>'
+             f'<circle class="pulse" cx="177" cy="{y-5}" r="5" fill="{GREEN}"/><text x="192" y="{y}" font-size="15" fill="{TXT}">{escape(STATUS)}</text></g>')
+    # chips
+    x, cy = 28, 292
+    for i, (label, col) in enumerate(CHIPS):
+        w = len(label) * 8 + 34
+        if x + w > 570: x, cy = 28, cy + 34
+        b.append(f'<g class="rise" style="animation-delay:{3.2+i*0.12}s"><rect x="{x}" y="{cy}" width="{w}" height="26" rx="13" fill="{DIM}" stroke="{BORDER}"/>'
+                 f'<circle cx="{x+15}" cy="{cy+13}" r="5" fill="{col}"/><text x="{x+27}" y="{cy+18}" font-size="13" fill="{TXT}">{escape(label)}</text></g>')
+        x += w + 8
+    # avatar
+    av = (f'<image href="{d["avatar"]}" x="600" y="62" width="160" height="160" preserveAspectRatio="xMidYMid slice" clip-path="url(#av)"/>'
+          if d.get("avatar") else f'<rect x="600" y="62" width="160" height="160" rx="10" fill="#0d1117"/>{sprite(USERNAME, 603, 65, 17)}')
+    b.append(f'<g class="rise" style="animation-delay:.3s">{av}<g clip-path="url(#av)"><rect class="scan" x="600" y="62" width="160" height="4" fill="{GREEN}" opacity=".35"/></g>'
+             f'<rect x="600" y="62" width="160" height="160" rx="10" fill="none" stroke="{GREEN}" stroke-width="3"/></g>')
+    for i, t in enumerate([f'{d["followers"]} followers', f'{d["repos"]} repositories', f'{d["stars"]} stars']):
+        b.append(f'<text class="rise" style="animation-delay:{.6+i*.15}s" x="680" y="{250+i*20}" text-anchor="middle" font-size="13" fill="{MUTE}">{escape(t)}</text>')
+    H = cy + 46
+    b[0] = f'<rect x="1" y="1" width="798" height="{H-2}" rx="12" fill="{CARD}" stroke="{BORDER}" stroke-width="2"/>'
+    return svg(800, H, "".join(b), css)
+
 if __name__ == "__main__":
     os.makedirs("assets", exist_ok=True)
     d = load()
-    write("room.svg", room()); write("stats.svg", stats(d)); write("projects.svg", projects(d)); write("activity.svg", activity(d)); write("tagline.svg", typing(TAGLINES)); write("focus.svg", focus())
+    write("room.svg", room()); write("stats.svg", stats(d)); write("projects.svg", projects(d)); write("activity.svg", activity(d)); write("about.svg", about(d)); write("tagline.svg", typing(TAGLINES)); write("focus.svg", focus())
     for n in ("projects", "activity", "about", "focus"): write(f"h-{n}.svg", heading(n.upper()))
     print("done:", {k: d[k] for k in ("followers", "repos", "stars", "commits", "prs", "best", "year")})
