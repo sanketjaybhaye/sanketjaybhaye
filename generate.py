@@ -13,8 +13,16 @@ TERMINAL = [
     "sanket // ethical hacker",
     "$ nmap -sV target.local",
     "RoboRecon: map hidden urls",
-    "$ echo $COFFEE  # 3AM",
+    "$ ",                      # last line gets the blinking cursor
 ]
+# Typewriter lines under the header (max ~60 chars each)
+TAGLINES = ["whoami --verbose; Ethical Hacker & CS Student",
+            "Penetration Tester in Training",
+            "Python | Linux | Network Security",
+            "Bug Hunter | CTF Player | Open Source Builder"]
+# Animated skill bars: (label, percent)
+FOCUS = [("Web Application Pentesting", 80), ("Network Security & Enumeration", 70), ("Python Exploit Development", 80),
+         ("Wireless Security", 60), ("OSINT & Reconnaissance", 90), ("CTF Challenges", 70)]
 # One book per language you use (color = language)
 BOOKS = ["#3776ab", "#4eaa25", "#00599c", "#f7df1e", "#e34c26", "#9b59b6", "#e74c3c"]
 BIO = "CS student & ethical hacker. Building recon tools in Python and Shell."
@@ -34,9 +42,10 @@ FONT = "'Courier New', Courier, monospace"
 LANGS = {"Python": "#3776ab", "Shell": "#89e051", "JavaScript": "#f1e05a", "C": "#555555", "HTML": "#e34c26",
          "TypeScript": "#3178c6", "Java": "#b07219", "C++": "#f34b7d", "Go": "#00ADD8", "Rust": "#dea584"}
 
-def svg(w, h, body):
+RM = "@media (prefers-reduced-motion: reduce){*{animation:none!important}}"
+def svg(w, h, body, css=""):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
-            f'font-family="{FONT}">{body}</svg>')
+            f'font-family="{FONT}"><style>{css}{RM}</style>{body}</svg>')
 
 def write(name, content):
     with open(f"assets/{name}", "w", encoding="utf-8") as f:
@@ -90,26 +99,69 @@ U = 8  # one "pixel" = 8px, canvas = 100 x 45 units
 def R(x, y, w, h, c): return f'<rect x="{x*U}" y="{y*U}" width="{w*U}" height="{h*U}" fill="{c}"/>'
 
 def room():
+    css = """
+.sky{animation:sky 30s linear infinite}
+@keyframes sky{0%,35%{fill:#74b9ff}45%{fill:#ff9a5c}55%,85%{fill:#101a3c}93%{fill:#ffb27a}100%{fill:#74b9ff}}
+.sun{animation:sun 30s linear infinite}
+@keyframes sun{0%,40%{opacity:1}48%,90%{opacity:0}97%,100%{opacity:1}}
+.moon{opacity:0;animation:moon 30s linear infinite}
+@keyframes moon{0%,46%{opacity:0}54%,86%{opacity:1}92%,100%{opacity:0}}
+.tw{animation:tw 2s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.25}to{opacity:1}}
+.night{opacity:0;animation:night 30s linear infinite}
+@keyframes night{0%,46%{opacity:0}56%,84%{opacity:.35}94%,100%{opacity:0}}
+.cloud{animation:cl 26s ease-in-out infinite alternate}
+@keyframes cl{from{transform:translateX(-30px)}to{transform:translateX(110px)}}
+.sec{transform-origin:672px 88px;animation:spin 60s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sway{transform-origin:172px 272px;animation:sway 4s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
+.glow{animation:glow 4s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.45}to{opacity:1}}
+.breath{transform-box:fill-box;transform-origin:50% 100%;animation:br 3s ease-in-out infinite alternate}
+@keyframes br{from{transform:scaleY(1)}to{transform:scaleY(1.12)}}
+.z{opacity:0;animation:zz 4.5s ease-out infinite}
+@keyframes zz{0%{opacity:0;transform:translate(0,0)}20%{opacity:1}100%{opacity:0;transform:translate(14px,-34px)}}
+.steam{opacity:0;animation:st 3s ease-out infinite}
+@keyframes st{0%{opacity:0;transform:translateY(0)}30%{opacity:.8}100%{opacity:0;transform:translateY(-22px)}}
+.bl{animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+"""
+    n = len(TERMINAL[:5]); T = 14
+    for i in range(n):
+        t = 4 + i * 14
+        css += f".ln{i}{{opacity:0;animation:l{i} {T}s steps(1) infinite}}@keyframes l{i}{{0%{{opacity:0}}{t}%{{opacity:1}}96%{{opacity:0}}100%{{opacity:0}}}}"
     o = []
+    o.append(f'<defs><radialGradient id="gl"><stop offset="0" stop-color="#ffd966" stop-opacity=".55"/><stop offset="1" stop-color="#ffd966" stop-opacity="0"/></radialGradient>'
+             f'<clipPath id="win"><rect x="{9*U}" y="{15*U}" width="{22*U}" height="{17*U}"/></clipPath></defs>')
     o.append(R(0, 0, 100, 45, "#1c2438"))
     for x in range(0, 100, 6): o.append(R(x, 0, 1, 36, "#192033"))
-    # floor
     o.append(R(0, 36, 100, 9, "#5b3a29"))
     for i, y in enumerate((36, 39, 42)):
         o.append(R(0, y, 100, 1, "#3e2619"))
         for x in range(4 + (i % 2) * 7, 100, 14): o.append(R(x, y + 1, 1, 2, "#4a2f20"))
     o.append(R(0, 35, 100, 1, "#2b1d14"))
-    # window
+    o.append(f'<g class="night">{R(0, 0, 100, 45, "#05070d")}</g>')
+    # window with day/night cycle
     o.append(R(8, 14, 24, 19, "#0b0f14"))
-    for (x, y, w, h) in [(9, 15, 10, 8), (20, 15, 11, 8), (9, 24, 10, 8), (20, 24, 11, 8)]: o.append(R(x, y, w, h, "#74b9ff"))
-    o.append(R(24, 16, 4, 4, "#ffd93d")); o.append(R(11, 17, 3, 1, "#fff")); o.append(R(10, 18, 6, 1, "#fff")); o.append(R(12, 16, 2, 1, "#fff"))
+    o.append('<g clip-path="url(#win)">')
+    o.append(f'<g class="sky" fill="#74b9ff">{R(9, 15, 22, 17, "#74b9ff")}</g>')
+    o.append(f'<g class="sun">{R(24, 16, 4, 4, "#ffd93d")}</g>')
+    o.append(f'<g class="moon">{R(24, 16, 3, 3, "#f3f0d0")}{R(25, 16, 2, 2, "#e0dcb0")}</g>')
+    for i, (sx, sy) in enumerate([(12, 17), (16, 21), (27, 23), (14, 27), (22, 28), (28, 18), (11, 22)]):
+        o.append(f'<g class="moon"><g class="tw" style="animation-delay:{i*0.37:.2f}s">{R(sx, sy, 1, 1, "#ffffff")}</g></g>')
+    o.append(f'<g class="cloud">{R(11, 17, 3, 1, "#fff")}{R(10, 18, 6, 1, "#fff")}{R(12, 16, 2, 1, "#fff")}</g>')
+    o.append(f'<g class="cloud" style="animation-duration:34s;animation-delay:-9s">{R(15, 26, 3, 1, "#ffffffcc")}{R(14, 27, 6, 1, "#ffffffcc")}</g>')
+    o.append('</g>')
+    o.append(R(19, 15, 1, 17, "#0b0f14")); o.append(R(9, 23, 22, 1, "#0b0f14"))
     o.append(R(7, 33, 26, 1, "#6b4a35")); o.append(R(7, 34, 26, 1, "#4a3224"))
     # sign
     o.append(R(39, 7, 22, 6, "#0b0f14")); o.append(R(40, 8, 20, 4, "#f3e9d2"))
     o.append(f'<text x="{50*U}" y="{11*U-3}" text-anchor="middle" font-size="26" font-weight="bold" letter-spacing="4" fill="#111">{escape(SIGN_TEXT)}</text>')
-    # clock
+    # clock with ticking second hand
     o.append(f'<circle cx="{84*U}" cy="{11*U}" r="{3*U}" fill="#f3e9d2" stroke="#0b0f14" stroke-width="5"/>'
-             f'<path d="M{84*U} {11*U} L{84*U} {9*U} M{84*U} {11*U} L{86*U} {11.8*U}" stroke="#111" stroke-width="4" stroke-linecap="square"/>')
+             f'<path d="M{84*U} {11*U} L{84*U} {9*U} M{84*U} {11*U} L{86*U} {11.8*U}" stroke="#111" stroke-width="4" stroke-linecap="square"/>'
+             f'<g class="sec"><line x1="{84*U}" y1="{11*U}" x2="{84*U}" y2="{8.4*U}" stroke="#d63031" stroke-width="2"/></g>')
     # shelves + books
     o.append(R(73, 20, 23, 1, "#6b4a35")); o.append(R(73, 21, 23, 1, "#4a3224"))
     x = 75
@@ -117,43 +169,54 @@ def room():
         h = 4 + (i * 5 % 3); o.append(R(x, 20 - h, 2, h, c)); o.append(R(x, 20 - h, 2, 1, "#ffffff22")); x += 2 + (i % 2)
     o.append(R(73, 28, 23, 1, "#6b4a35")); o.append(R(73, 29, 23, 1, "#4a3224"))
     o.append(R(86, 25, 5, 3, "#8b949e")); o.append(R(87, 24, 3, 1, "#8b949e"))
-    # plant
+    # plant (swaying)
+    o.append('<g class="sway">')
     for (px, py, w, h) in [(18, 28, 3, 1), (21, 26, 4, 1), (19, 24, 2, 1), (22, 24, 3, 1), (20, 22, 2, 1)]: o.append(R(px, py, w, h, "#3fa34d"))
-    o.append(R(21, 24, 1, 10, "#2e7d3a")); o.append(R(18, 34, 7, 1, "#c2742b")); o.append(R(19, 35, 5, 3, "#a35a1f"))
-    # chair
+    o.append(R(21, 24, 1, 10, "#2e7d3a")); o.append('</g>')
+    o.append(R(18, 34, 7, 1, "#c2742b")); o.append(R(19, 35, 5, 3, "#a35a1f"))
+    # chair, desk
     o.append(R(61, 25, 2, 10, "#2c3340")); o.append(R(52, 34, 10, 1, "#2c3340")); o.append(R(56, 35, 1, 3, "#1f2530")); o.append(R(53, 38, 7, 1, "#1f2530"))
-    # desk
     o.append(R(33, 31, 38, 1, "#8a5a3b")); o.append(R(33, 32, 38, 1, "#5e3d28"))
     o.append(R(35, 33, 1, 4, "#5e3d28")); o.append(R(68, 33, 1, 4, "#5e3d28"))
-    # monitor
+    # lamp glow
+    o.append(f'<ellipse class="glow" cx="{36*U}" cy="{25*U}" rx="{9*U}" ry="{8*U}" fill="url(#gl)"/>')
+    # monitor + typing terminal
     o.append(R(40, 19, 24, 10, "#2f3542")); o.append(R(41, 20, 22, 8, "#0b1a12"))
     o.append(R(51, 29, 2, 1, "#2f3542")); o.append(R(48, 30, 8, 1, "#2f3542"))
     o.append(f'<clipPath id="scr"><rect x="{41*U}" y="{20*U}" width="{22*U}" height="{8*U}"/></clipPath><g clip-path="url(#scr)" font-size="9.5" fill="#7ee787">')
-    for i, line in enumerate(TERMINAL[:5]): o.append(f'<text x="{41*U+6}" y="{20*U+12+i*12}">{escape(line)}</text>')
-    o.append("</g>")
-    # lamp, mug
+    for i, line in enumerate(TERMINAL[:5]):
+        o.append(f'<text class="ln{i}" xml:space="preserve" x="{41*U+6}" y="{20*U+12+i*12}">{escape(line)}</text>')
+    cx = 41 * U + 6 + len(TERMINAL[n-1]) * 5.7
+    o.append(f'<g class="ln{n-1}"><g class="bl"><rect x="{cx:.1f}" y="{20*U+4+(n-1)*12}" width="6" height="10" fill="#7ee787"/></g></g></g>')
+    # lamp, mug + steam
     o.append(R(34, 30, 3, 1, "#3a3f4a")); o.append(R(35, 23, 1, 7, "#3a3f4a")); o.append(R(33, 20, 6, 2, "#e0b43c")); o.append(R(32, 22, 8, 1, "#caa02f"))
     o.append(R(66, 28, 3, 3, "#e6e6e6")); o.append(R(69, 29, 1, 1, "#e6e6e6")); o.append(R(66, 28, 3, 1, "#8b5e3c"))
-    # cat + z
-    o.append(R(76, 35, 9, 2, "#e8a35c")); o.append(R(84, 34, 3, 3, "#e8a35c")); o.append(R(84, 33, 1, 1, "#e8a35c")); o.append(R(86, 33, 1, 1, "#e8a35c"))
-    o.append(R(73, 36, 3, 1, "#e8a35c")); o.append(R(78, 35, 2, 1, "#c98543"))
-    o.append(f'<text x="{88*U}" y="{33*U}" font-size="20" font-weight="bold" fill="#8892a6">z</text>')
+    for i, dx in enumerate((67, 68)):
+        o.append(f'<g class="steam" style="animation-delay:{i*1.3}s">{R(dx, 26, 1, 1, "#cfd8e3")}</g>')
+    # cat (breathing) + floating z's
+    o.append('<g class="breath">' + R(76, 35, 9, 2, "#e8a35c") + R(78, 35, 2, 1, "#c98543") + '</g>')
+    o.append(R(84, 34, 3, 3, "#e8a35c")); o.append(R(84, 33, 1, 1, "#e8a35c")); o.append(R(86, 33, 1, 1, "#e8a35c")); o.append(R(73, 36, 3, 1, "#e8a35c"))
+    for i, fs in enumerate((13, 17, 21)):
+        o.append(f'<text class="z" style="animation-delay:{i*1.5}s" x="{88*U}" y="{33*U}" font-size="{fs}" font-weight="bold" fill="#8892a6">z</text>')
     return svg(800, 360, f'<g shape-rendering="crispEdges">{"".join(o)}</g>'
-                         f'<rect x="1" y="1" width="798" height="358" rx="10" fill="none" stroke="{BORDER}" stroke-width="2"/>')
+                         f'<rect x="1" y="1" width="798" height="358" rx="10" fill="none" stroke="{BORDER}" stroke-width="2"/>', css)
 
 # ───────────────────────── sections ─────────────────────────
 def heading(text):
+    end = 2 + (len(text) + 2) * 16.2
     return svg(800, 40, f'<text x="2" y="28" font-size="22" font-weight="bold" letter-spacing="3" fill="{GREEN}">&gt; {escape(text)}</text>'
-                        f'<line x1="{60+len(text)*16}" y1="22" x2="798" y2="22" stroke="{BORDER}" stroke-width="2" stroke-dasharray="4 6"/>')
+                        f'<g class="bl"><rect x="{end:.1f}" y="10" width="12" height="20" fill="{GREEN}"/></g>'
+                        f'<line x1="{end+30:.1f}" y1="22" x2="798" y2="22" stroke="{BORDER}" stroke-width="2" stroke-dasharray="4 6"/>',
+               ".bl{animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}")
 
 def stats(d):
     items = [(d["commits"], "COMMITS"), (d["prs"], "PULL REQS"), (d["stars"], "STARS"), (f'{d["best"]}D', "BEST STREAK")]
     b = [f'<rect x="1" y="1" width="798" height="98" rx="12" fill="{CARD}" stroke="{BORDER}" stroke-width="2"/>']
     for i, (v, l) in enumerate(items):
         x = 28 + i * 195
-        b.append(f'<text x="{x}" y="56" font-size="44" font-weight="bold" fill="{TXT}">{v}</text>'
-                 f'<text x="{x}" y="82" font-size="15" letter-spacing="2" fill="{MUTE}">{l}</text>')
-    return svg(800, 100, "".join(b))
+        b.append(f'<g class="rise" style="animation-delay:{i*0.15}s"><text x="{x}" y="56" font-size="44" font-weight="bold" fill="{TXT}">{v}</text>'
+                 f'<text x="{x}" y="82" font-size="15" letter-spacing="2" fill="{MUTE}">{l}</text></g>')
+    return svg(800, 100, "".join(b), ".rise{animation:rise .8s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}")
 
 def sprite(name, x, y, cell=9):
     h = hashlib.md5(name.encode()).digest()
@@ -165,7 +228,7 @@ def sprite(name, x, y, cell=9):
             if (h[1 + r] >> c) & 1 or (r in (2, 3) and c == 0):
                 for cc in (c, 8 - c):
                     o.append(f'<rect x="{x+cc*cell+0}" y="{y+(r)*cell+cell//2}" width="{cell}" height="{cell}" fill="{col}"/>')
-    return f'<g shape-rendering="crispEdges">{"".join(o)}</g>'
+    return f'<g class="fl" style="animation-delay:{(h[9]%30)/10}s"><g shape-rendering="crispEdges">{"".join(o)}</g></g>'
 
 def wrap(t, n=34, k=3):
     words, lines, cur = t.split(), [], ""
@@ -181,7 +244,7 @@ def projects(d):
     b = []
     for i, (name, desc, stars, lang) in enumerate(P):
         x, y = (i % 2) * 405, (i // 2) * 150
-        b.append(f'<rect x="{x+1}" y="{y+1}" width="392" height="136" rx="12" fill="{CARD}" stroke="{BORDER}" stroke-width="2"/>')
+        b.append(f'<g class="rise" style="animation-delay:{i*0.18}s"><rect x="{x+1}" y="{y+1}" width="392" height="136" rx="12" fill="{CARD}" stroke="{BORDER}" stroke-width="2"/>')
         b.append(sprite(name, x + 20, y + 20))
         b.append(f'<text x="{x+118}" y="{y+36}" font-size="17" font-weight="bold" fill="{TXT}">{escape(name)}</text>')
         for j, ln in enumerate(wrap(desc)):
@@ -191,7 +254,9 @@ def projects(d):
         if lang:
             b.append(f'<circle cx="{x+250}" cy="{y+113}" r="6" fill="{LANGS.get(lang, "#8b949e")}"/>'
                      f'<text x="{x+263}" y="{y+118}" font-size="13" fill="{MUTE}">{escape(lang)}</text>')
-    return svg(800, rows * 150 - 10, "".join(b))
+        b.append('</g>')
+    return svg(800, rows * 150 - 10, "".join(b), ".rise{animation:rise .8s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}"
+               ".fl{animation:fl 3s ease-in-out infinite alternate}@keyframes fl{from{transform:translateY(0)}to{transform:translateY(-4px)}}")
 
 def activity(d):
     days = d["days"][-26 * 7:]
@@ -203,15 +268,50 @@ def activity(d):
         idx = i - (26 * 7 - len(days))
         n = days[idx][1] if 0 <= idx < len(days) else 0
         s = 0 if n == 0 else 1 if n < 2 else 2 if n < 4 else 3 if n < 7 else 4
-        b.append(f'<rect x="{30+w*13}" y="{30+r*19}" width="11" height="15" rx="2" fill="{shades[s]}"/>')
+        b.append(f'<rect class="c" style="animation-delay:{w*0.05:.2f}s" x="{30+w*13}" y="{30+r*19}" width="11" height="15" rx="2" fill="{shades[s]}"/>')
+        if idx == len(days) - 1:
+            b.append(f'<rect class="now" x="{29+w*13}" y="{29+r*19}" width="13" height="17" rx="3" fill="none" stroke="{GREEN}" stroke-width="2"/>')
     for i, (l, v) in enumerate([("CURRENT STREAK", f'{d["current"]} days'), ("BEST STREAK", f'{d["best"]} days'), ("THIS YEAR", d["year"])]):
         b.append(f'<text x="540" y="{50+i*52}" font-size="12" letter-spacing="2" fill="{MUTE}">{l}</text>'
                  f'<text x="540" y="{74+i*52}" font-size="26" font-weight="bold" fill="{TXT}">{v}</text>')
-    return svg(800, 200, "".join(b))
+    return svg(800, 200, "".join(b), ".c{animation:cf .6s ease-out both}@keyframes cf{from{opacity:0}to{opacity:1}}"
+               ".now{animation:np 1.4s ease-in-out infinite alternate}@keyframes np{from{opacity:.15}to{opacity:1}}")
+
+def typing(lines, slot=3.4, cw=12):
+    N, S = len(lines), 1.0 / len(lines)
+    defs, body = [], []
+    for i, t in enumerate(lines):
+        n, x0 = len(t), (800 - len(t) * cw) / 2
+        st = i * S + S * 0.04; dt = S * 0.45 / n
+        kt = [0.0]; wv = [0]
+        for k in range(1, n + 1): kt.append(st + (k - 1) * dt); wv.append(k * cw)
+        kt += [i * S + S * 0.94, 1.0]; wv += [0, 0]
+        ks = ";".join(f"{v:.4f}" for v in kt); dur = slot * N
+        defs.append(f'<clipPath id="t{i}"><rect x="{x0}" y="6" height="36" width="0"><animate attributeName="width" values="{";".join(map(str, wv))}" '
+                    f'keyTimes="{ks}" calcMode="discrete" dur="{dur}s" repeatCount="indefinite"/></rect></clipPath>')
+        body.append(f'<text clip-path="url(#t{i})" x="{x0}" y="32" font-size="20" font-weight="bold" fill="{GREEN}" xml:space="preserve">{escape(t)}</text>')
+        op = ";".join("0" if j == 0 or j >= len(kt) - 2 else "1" for j in range(len(kt)))
+        xv = ";".join(str(x0 + v) for v in wv)
+        body.append(f'<g class="bl"><rect x="{x0}" y="10" width="10" height="24" fill="{GREEN}" opacity="0">'
+                    f'<animate attributeName="x" values="{xv}" keyTimes="{ks}" calcMode="discrete" dur="{dur}s" repeatCount="indefinite"/>'
+                    f'<animate attributeName="opacity" values="{op}" keyTimes="{ks}" calcMode="discrete" dur="{dur}s" repeatCount="indefinite"/></rect></g>')
+    return svg(800, 48, f"<defs>{''.join(defs)}</defs>{''.join(body)}", ".bl{animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:.2}}")
+
+def focus():
+    h = 24 + len(FOCUS) * 36 + 10
+    b = [f'<rect x="1" y="1" width="798" height="{h-2}" rx="12" fill="{CARD}" stroke="{BORDER}" stroke-width="2"/>']
+    for i, (label, pct) in enumerate(FOCUS):
+        y = 30 + i * 36
+        b.append(f'<text x="28" y="{y+13}" font-size="15" fill="{TXT}">{escape(label)}</text>'
+                 f'<rect x="330" y="{y}" width="360" height="16" rx="8" fill="{DIM}"/>'
+                 f'<rect class="bar" style="animation-delay:{i*0.2}s" x="330" y="{y}" width="{360*pct/100:.0f}" height="16" rx="8" fill="{GREEN}"/>'
+                 f'<text x="708" y="{y+13}" font-size="15" fill="{MUTE}">{pct}%</text>')
+    return svg(800, h, "".join(b), ".bar{transform-box:fill-box;transform-origin:0 50%;animation:gr 1.4s cubic-bezier(.2,.8,.2,1) both}"
+                                    "@keyframes gr{from{transform:scaleX(0)}to{transform:scaleX(1)}}")
 
 if __name__ == "__main__":
     os.makedirs("assets", exist_ok=True)
     d = load()
-    write("room.svg", room()); write("stats.svg", stats(d)); write("projects.svg", projects(d)); write("activity.svg", activity(d))
-    for n in ("projects", "activity", "about"): write(f"h-{n}.svg", heading(n.upper()))
+    write("room.svg", room()); write("stats.svg", stats(d)); write("projects.svg", projects(d)); write("activity.svg", activity(d)); write("tagline.svg", typing(TAGLINES)); write("focus.svg", focus())
+    for n in ("projects", "activity", "about", "focus"): write(f"h-{n}.svg", heading(n.upper()))
     print("done:", {k: d[k] for k in ("followers", "repos", "stars", "commits", "prs", "best", "year")})
