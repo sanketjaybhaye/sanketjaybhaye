@@ -11,14 +11,33 @@
 <img src="assets/stats.svg" alt="GitHub stats" width="100%">
 
 <img src="assets/h-projects.svg" alt="Projects" width="100%">
-<img src="assets/projects.svg" alt="Top projects" width="100%">
+
+<!-- PROJECTS:START -->
+<p align="center">
+  <a href="https://github.com/sanketjaybhaye/Hacking_Stuff"><img src="assets/project-0.svg" alt="Hacking_Stuff" width="49%"></a>
+  <a href="https://github.com/sanketjaybhaye/RoboRecon"><img src="assets/project-1.svg" alt="RoboRecon" width="49%"></a>
+</p>
+<p align="center">
+  <a href="https://github.com/sanketjaybhaye/ChainFund"><img src="assets/project-2.svg" alt="ChainFund" width="49%"></a>
+  <a href="https://github.com/sanketjaybhaye/ftp_Brute"><img src="assets/project-3.svg" alt="ftp_Brute" width="49%"></a>
+</p>
+<!-- PROJECTS:END -->
 
 <img src="assets/h-focus.svg" alt="Focus" width="100%">
+
 <img src="assets/focus.svg" alt="Skill focus bars" width="100%">
 
 <img src="assets/h-activity.svg" alt="Activity" width="100%">
+
 <img src="assets/activity.svg" alt="Contribution activity" width="100%">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/sanketjaybhaye/sanketjaybhaye/output/github-contribution-grid-snake-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/sanketjaybhaye/sanketjaybhaye/output/github-contribution-grid-snake.svg">
+  <img alt="Contribution snake animation" src="https://raw.githubusercontent.com/sanketjaybhaye/sanketjaybhaye/output/github-contribution-grid-snake-dark.svg" width="100%">
+</picture>
 
 <p align="center">
   <a href="https://github.com/sanketjaybhaye"><img src="https://img.shields.io/badge/GitHub-sanketjaybhaye-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"></a>
+  <a href="https://github.com/sanketjaybhaye?tab=repositories"><img src="https://img.shields.io/badge/Repositories-Explore-238636?style=for-the-badge&logo=git&logoColor=white" alt="Repositories"></a>
 </p>
