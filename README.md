@@ -34,6 +34,6 @@
 </picture>
 
 <p align="center">
-  <a href="https://github.com/sanketjaybhaye"><img src="https://img.shields.io/badge/GitHub-sanketjaybhaye-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"></a>
-  <a href="https://github.com/sanketjaybhaye?tab=repositories"><img src="https://img.shields.io/badge/Repositories-Explore-238636?style=for-the-badge&logo=git&logoColor=white" alt="Repositories"></a>
+  <a href="https://github.com/sanketjaybhaye"><img src="https://img.shields.io/badge/GitHub-sanketjaybhaye-161b22?style=for-the-badge&logo=github&logoColor=39d353&labelColor=0d1117" alt="GitHub"></a>
+  <a href="https://github.com/sanketjaybhaye?tab=repositories"><img src="https://img.shields.io/badge/Repositories-Explore-161b22?style=for-the-badge&logo=git&logoColor=39d353&labelColor=0d1117" alt="Repositories"></a>
 </p>
