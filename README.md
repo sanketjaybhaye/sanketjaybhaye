@@ -14,12 +14,8 @@
 
 <!-- PROJECTS:START -->
 <p align="center">
-  <a href="https://github.com/sanketjaybhaye/Hacking_Stuff"><img src="assets/project-0.svg" alt="Hacking_Stuff" width="49%"></a>
-  <a href="https://github.com/sanketjaybhaye/RoboRecon"><img src="assets/project-1.svg" alt="RoboRecon" width="49%"></a>
-</p>
-<p align="center">
-  <a href="https://github.com/sanketjaybhaye/ChainFund"><img src="assets/project-2.svg" alt="ChainFund" width="49%"></a>
-  <a href="https://github.com/sanketjaybhaye/ftp_Brute"><img src="assets/project-3.svg" alt="ftp_Brute" width="49%"></a>
+  <a href="https://github.com/sanketjaybhaye/Hacking_Stuff"><img src="assets/project-0.svg" alt="Hacking_Stuff" width="49%"></a> <a href="https://github.com/sanketjaybhaye/RoboRecon"><img src="assets/project-1.svg" alt="RoboRecon" width="49%"></a><br>
+  <a href="https://github.com/sanketjaybhaye/ChainFund"><img src="assets/project-2.svg" alt="ChainFund" width="49%"></a> <a href="https://github.com/sanketjaybhaye/ftp_Brute"><img src="assets/project-3.svg" alt="ftp_Brute" width="49%"></a>
 </p>
 <!-- PROJECTS:END -->
 

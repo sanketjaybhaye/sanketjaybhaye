@@ -42,7 +42,7 @@ FALLBACK = dict(followers=4, repos=13, stars=21, commits=92, prs=0, best=2, curr
 # ───────────────────────── palette ─────────────────────────
 BG, CARD, BORDER = "#0d1117", "#161b22", "#262c36"
 GREEN, DIM, TXT, MUTE = "#39d353", "#1b2230", "#e6edf3", "#8b949e"
-FONT = "'Courier New', Courier, monospace"
+FONT = "'Courier New', 'Liberation Mono', 'DejaVu Sans Mono', monospace"
 LANGS = {"Python": "#3776ab", "Shell": "#89e051", "JavaScript": "#f1e05a", "C": "#555555", "HTML": "#e34c26",
          "TypeScript": "#3178c6", "Java": "#b07219", "C++": "#f34b7d", "Go": "#00ADD8", "Rust": "#dea584"}
 
@@ -73,18 +73,13 @@ def text_w(t, size, bold=False, ls=0):
     except Exception:
         return len(t) * (size * 0.8 + ls)
 
-def _prefix_steps(t, size, bold=True, ls=0):
-    """Cumulative x-offsets for each typed character in Silkscreen."""
-    return [0.0] + [text_w(t[:k], size, bold, ls) for k in range(1, len(t) + 1)]
-
-RM = ("@media (prefers-reduced-motion: reduce){"
-      "*,*::before,*::after{animation:none!important;transition:none!important}"
-      ".rise,.late,.ln0,.ln1,.ln2,.ln3,.ln4{opacity:1!important;transform:none!important}"
-      ".bar{transform:scaleX(1)!important}}")
-
 def svg(w, h, body, css="", rm_extra=""):
+    rm = (f"@media (prefers-reduced-motion: reduce){{"
+          f"*,*::before,*::after{{animation:none!important;transition:none!important}}"
+          f".rise,.late,.ln0,.ln1,.ln2,.ln3,.ln4{{opacity:1!important;transform:none!important}}"
+          f".bar{{transform:scaleX(1)!important}}{rm_extra}}}")
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
-            f'font-family="{FONT}"><style>{FONTFACE if "Silkscreen" in body else ""}{css}{RM}{rm_extra}</style>{body}</svg>')
+            f'font-family="{FONT}"><style>{FONTFACE if "Silkscreen" in body else ""}{css}{rm}</style>{body}</svg>')
 
 def write(name, content):
     with open(f"assets/{name}", "w", encoding="utf-8") as f:
@@ -186,7 +181,7 @@ def room():
 .tw{animation:tw 2s ease-in-out infinite alternate}
 @keyframes tw{from{opacity:.25}to{opacity:1}}
 .night{opacity:0;animation:night 30s linear infinite}
-@keyframes night{0%,46%{opacity:0}56%,84%{opacity:.35}94%,100%{opacity:0}}
+@keyframes night{0%,46%{opacity:0}56%,84%{opacity:.4}94%,100%{opacity:0}}
 .cloud{animation:cl 26s ease-in-out infinite alternate}
 @keyframes cl{from{transform:translateX(-30px)}to{transform:translateX(110px)}}
 .sec{transform-box:view-box;transform-origin:672px 88px;animation:spin 60s linear infinite}
@@ -194,7 +189,7 @@ def room():
 .sway{transform-box:view-box;transform-origin:172px 272px;animation:sway 4s ease-in-out infinite alternate}
 @keyframes sway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
 .glow{animation:glow 4s ease-in-out infinite alternate}
-@keyframes glow{from{opacity:.45}to{opacity:1}}
+@keyframes glow{from{opacity:.5}to{opacity:1}}
 .breath{transform-box:fill-box;transform-origin:50% 100%;animation:br 3s ease-in-out infinite alternate}
 @keyframes br{from{transform:scaleY(1)}to{transform:scaleY(1.12)}}
 .z{opacity:0;animation:zz 4.5s ease-out infinite}
@@ -211,69 +206,66 @@ def room():
     defs = (f'<defs><radialGradient id="gl"><stop offset="0" stop-color="#ffd966" stop-opacity=".55"/><stop offset="1" stop-color="#ffd966" stop-opacity="0"/></radialGradient>'
             f'<clipPath id="win"><rect x="{9*U}" y="{15*U}" width="{22*U}" height="{17*U}"/></clipPath>'
             f'<clipPath id="scr"><rect x="{41*U}" y="{20*U}" width="{22*U}" height="{8*U}"/></clipPath></defs>')
-    px = []
-    px.append(R(0, 0, 100, 45, "#1c2438"))
+    bg = []
+    bg.append(R(0, 0, 100, 45, "#1c2438"))
     for x in range(0, 100, 6):
-        px.append(R(x, 0, 1, 36, "#192033"))
-    px.append(R(0, 36, 100, 9, "#5b3a29"))
+        bg.append(R(x, 0, 1, 36, "#192033"))
+    bg.append(R(0, 36, 100, 9, "#5b3a29"))
     for i, y in enumerate((36, 39, 42)):
-        px.append(R(0, y, 100, 1, "#3e2619"))
+        bg.append(R(0, y, 100, 1, "#3e2619"))
         for x in range(4 + (i % 2) * 7, 100, 14):
-            px.append(R(x, y + 1, 1, 2, "#4a2f20"))
-    px.append(R(0, 35, 100, 1, "#2b1d14"))
-    px.append(f'<g class="night">{R(0, 0, 100, 45, "#05070d")}</g>')
-    # window with day/night cycle (class="sky" directly on rect so fill animation applies)
-    px.append(R(8, 14, 24, 19, "#0b0f14"))
-    px.append('<g clip-path="url(#win)">')
-    px.append(f'<rect class="sky" x="{9*U}" y="{15*U}" width="{22*U}" height="{17*U}"/>')
-    px.append(f'<g class="sun">{R(24, 16, 4, 4, "#ffd93d")}</g>')
-    px.append(f'<g class="moon">{R(24, 16, 3, 3, "#f3f0d0")}{R(25, 16, 2, 2, "#e0dcb0")}</g>')
-    for i, (sx, sy) in enumerate([(12, 17), (16, 21), (27, 23), (14, 27), (22, 28), (28, 18), (11, 22)]):
-        px.append(f'<g class="moon"><g class="tw" style="animation-delay:{i*0.37:.2f}s">{R(sx, sy, 1, 1, "#ffffff")}</g></g>')
-    px.append(f'<g class="cloud">{R(11, 17, 3, 1, "#fff")}{R(10, 18, 6, 1, "#fff")}{R(12, 16, 2, 1, "#fff")}</g>')
-    px.append(f'<g class="cloud" style="animation-duration:34s;animation-delay:-9s">{R(15, 26, 3, 1, "#ffffffcc")}{R(14, 27, 6, 1, "#ffffffcc")}</g>')
-    px.append('</g>')
-    px.append(R(19, 15, 1, 17, "#0b0f14") + R(9, 23, 22, 1, "#0b0f14"))
-    px.append(R(7, 33, 26, 1, "#6b4a35") + R(7, 34, 26, 1, "#4a3224"))
-    # sign frame
-    px.append(R(37, 6, 26, 7, "#0b0f14") + R(38, 7, 24, 5, "#f3e9d2"))
-    # clock with ticking second hand
-    px.append(f'<circle cx="{84*U}" cy="{11*U}" r="{3*U}" fill="#f3e9d2" stroke="#0b0f14" stroke-width="5"/>'
+            bg.append(R(x, y + 1, 1, 2, "#4a2f20"))
+    bg.append(R(0, 35, 100, 1, "#2b1d14"))
+    # sign frame + clock + shelves + plant + chair + desk (darkened at night)
+    bg.append(R(37, 6, 26, 7, "#0b0f14") + R(38, 7, 24, 5, "#f3e9d2"))
+    bg.append(f'<circle cx="{84*U}" cy="{11*U}" r="{3*U}" fill="#f3e9d2" stroke="#0b0f14" stroke-width="5"/>'
               f'<path d="M{84*U} {11*U} L{84*U} {9*U} M{84*U} {11*U} L{86*U} {11.8*U}" stroke="#111" stroke-width="4" stroke-linecap="square"/>'
               f'<g class="sec"><line x1="{84*U}" y1="{11*U}" x2="{84*U}" y2="{8.4*U}" stroke="#d63031" stroke-width="2"/></g>')
-    # shelves + books
-    px.append(R(73, 20, 23, 1, "#6b4a35") + R(73, 21, 23, 1, "#4a3224"))
+    bg.append(R(73, 20, 23, 1, "#6b4a35") + R(73, 21, 23, 1, "#4a3224"))
     x = 75
     for i, c in enumerate(BOOKS[:7]):
         h = 4 + (i * 5 % 3)
-        px.append(R(x, 20 - h, 2, h, c) + R(x, 20 - h, 2, 1, "#ffffff22"))
+        bg.append(R(x, 20 - h, 2, h, c) + R(x, 20 - h, 2, 1, "#ffffff22"))
         x += 2 + (i % 2)
-    px.append(R(73, 28, 23, 1, "#6b4a35") + R(73, 29, 23, 1, "#4a3224"))
-    px.append(R(86, 25, 5, 3, "#8b949e") + R(87, 24, 3, 1, "#8b949e"))
-    # plant (swaying)
-    px.append('<g class="sway">')
+    bg.append(R(73, 28, 23, 1, "#6b4a35") + R(73, 29, 23, 1, "#4a3224"))
+    bg.append(R(86, 25, 5, 3, "#8b949e") + R(87, 24, 3, 1, "#8b949e"))
+    bg.append('<g class="sway">')
     for (ptx, pty, w, h) in [(18, 28, 3, 1), (21, 26, 4, 1), (19, 24, 2, 1), (22, 24, 3, 1), (20, 22, 2, 1)]:
-        px.append(R(ptx, pty, w, h, "#3fa34d"))
-    px.append(R(21, 24, 1, 10, "#2e7d3a") + '</g>')
-    px.append(R(18, 34, 7, 1, "#c2742b") + R(19, 35, 5, 3, "#a35a1f"))
-    # chair, desk
-    px.append(R(61, 25, 2, 10, "#2c3340") + R(52, 34, 10, 1, "#2c3340") + R(56, 35, 1, 3, "#1f2530") + R(53, 38, 7, 1, "#1f2530"))
-    px.append(R(33, 31, 38, 1, "#8a5a3b") + R(33, 32, 38, 1, "#5e3d28"))
-    px.append(R(35, 33, 1, 4, "#5e3d28") + R(68, 33, 1, 4, "#5e3d28"))
-    # lamp glow & monitor frame
-    px.append(f'<ellipse class="glow" cx="{36*U}" cy="{25*U}" rx="{9*U}" ry="{8*U}" fill="url(#gl)"/>')
-    px.append(R(40, 19, 24, 10, "#2f3542") + R(41, 20, 22, 8, "#0b1a12"))
-    px.append(R(51, 29, 2, 1, "#2f3542") + R(48, 30, 8, 1, "#2f3542"))
-    # lamp, mug + steam
-    px.append(R(34, 30, 3, 1, "#3a3f4a") + R(35, 23, 1, 7, "#3a3f4a") + R(33, 20, 6, 2, "#e0b43c") + R(32, 22, 8, 1, "#caa02f"))
-    px.append(R(66, 28, 3, 3, "#e6e6e6") + R(69, 29, 1, 1, "#e6e6e6") + R(66, 28, 3, 1, "#8b5e3c"))
-    for i, dx in enumerate((67, 68)):
-        px.append(f'<g class="steam" style="animation-delay:{i*1.3}s">{R(dx, 26, 1, 1, "#cfd8e3")}</g>')
-    # cat (breathing)
-    px.append('<g class="breath">' + R(76, 35, 9, 2, "#e8a35c") + R(78, 35, 2, 1, "#c98543") + '</g>')
-    px.append(R(84, 34, 3, 3, "#e8a35c") + R(84, 33, 1, 1, "#e8a35c") + R(86, 33, 1, 1, "#e8a35c") + R(73, 36, 3, 1, "#e8a35c"))
+        bg.append(R(ptx, pty, w, h, "#3fa34d"))
+    bg.append(R(21, 24, 1, 10, "#2e7d3a") + '</g>')
+    bg.append(R(18, 34, 7, 1, "#c2742b") + R(19, 35, 5, 3, "#a35a1f"))
+    bg.append(R(61, 25, 2, 10, "#2c3340") + R(52, 34, 10, 1, "#2c3340") + R(56, 35, 1, 3, "#1f2530") + R(53, 38, 7, 1, "#1f2530"))
+    bg.append(R(33, 31, 38, 1, "#8a5a3b") + R(33, 32, 38, 1, "#5e3d28"))
+    bg.append(R(35, 33, 1, 4, "#5e3d28") + R(68, 33, 1, 4, "#5e3d28"))
+    # cat + mug
+    bg.append(R(66, 28, 3, 3, "#e6e6e6") + R(69, 29, 1, 1, "#e6e6e6") + R(66, 28, 3, 1, "#8b5e3c"))
+    bg.append('<g class="breath">' + R(76, 35, 9, 2, "#e8a35c") + R(78, 35, 2, 1, "#c98543") + '</g>')
+    bg.append(R(84, 34, 3, 3, "#e8a35c") + R(84, 33, 1, 1, "#e8a35c") + R(86, 33, 1, 1, "#e8a35c") + R(73, 36, 3, 1, "#e8a35c"))
+    # night room shading applied before window, lamp glow, and monitor so they stay luminous at night
+    bg.append(f'<g class="night">{R(0, 0, 100, 45, "#05070d")}</g>')
 
-    # crisp text & overlays placed outside shape-rendering="crispEdges"
+    fg = []
+    # window with day/night cycle
+    fg.append(R(8, 14, 24, 19, "#0b0f14"))
+    fg.append('<g clip-path="url(#win)">')
+    fg.append(f'<rect class="sky" x="{9*U}" y="{15*U}" width="{22*U}" height="{17*U}"/>')
+    fg.append(f'<g class="sun">{R(24, 16, 4, 4, "#ffd93d")}</g>')
+    fg.append(f'<g class="moon">{R(24, 16, 3, 3, "#f3f0d0")}{R(25, 16, 2, 2, "#e0dcb0")}</g>')
+    for i, (sx, sy) in enumerate([(12, 17), (16, 21), (27, 23), (14, 27), (22, 28), (28, 18), (11, 22)]):
+        fg.append(f'<g class="moon"><g class="tw" style="animation-delay:{i*0.37:.2f}s">{R(sx, sy, 1, 1, "#ffffff")}</g></g>')
+    fg.append(f'<g class="cloud">{R(11, 17, 3, 1, "#fff")}{R(10, 18, 6, 1, "#fff")}{R(12, 16, 2, 1, "#fff")}</g>')
+    fg.append(f'<g class="cloud" style="animation-duration:34s;animation-delay:-9s">{R(15, 26, 3, 1, "#ffffffcc")}{R(14, 27, 6, 1, "#ffffffcc")}</g>')
+    fg.append('</g>')
+    fg.append(R(19, 15, 1, 17, "#0b0f14") + R(9, 23, 22, 1, "#0b0f14"))
+    fg.append(R(7, 33, 26, 1, "#6b4a35") + R(7, 34, 26, 1, "#4a3224"))
+    # lamp glow + lamp + monitor + steam
+    fg.append(f'<ellipse class="glow" cx="{36*U}" cy="{25*U}" rx="{9*U}" ry="{8*U}" fill="url(#gl)"/>')
+    fg.append(R(40, 19, 24, 10, "#2f3542") + R(41, 20, 22, 8, "#0b1a12"))
+    fg.append(R(51, 29, 2, 1, "#2f3542") + R(48, 30, 8, 1, "#2f3542"))
+    fg.append(R(34, 30, 3, 1, "#3a3f4a") + R(35, 23, 1, 7, "#3a3f4a") + R(33, 20, 6, 2, "#e0b43c") + R(32, 22, 8, 1, "#caa02f"))
+    for i, dx in enumerate((67, 68)):
+        fg.append(f'<g class="steam" style="animation-delay:{i*1.3}s">{R(dx, 26, 1, 1, "#cfd8e3")}</g>')
+
     txt = [f'<text x="{50*U}" y="{11*U-2}" text-anchor="middle" {PIX} font-size="32" font-weight="bold" letter-spacing="4" fill="#111">{escape(SIGN_TEXT)}</text>']
     txt.append('<g clip-path="url(#scr)" font-size="9.5" fill="#7ee787">')
     for i, line in enumerate(TERMINAL[:5]):
@@ -283,22 +275,22 @@ def room():
     for i, fs in enumerate((13, 17, 21)):
         txt.append(f'<text class="z" style="animation-delay:{i*1.5}s" x="{88*U}" y="{33*U}" font-size="{fs}" font-weight="bold" fill="#8892a6">z</text>')
 
-    return svg(800, 360, f'{defs}<g shape-rendering="crispEdges">{"".join(px)}</g>{"".join(txt)}'
+    return svg(800, 360, f'{defs}<g shape-rendering="crispEdges">{"".join(bg)}{"".join(fg)}</g>{"".join(txt)}'
                          f'<rect x="1" y="1" width="798" height="358" rx="10" fill="none" stroke="{BORDER}" stroke-width="2"/>', css)
 
 # ───────────────────────── sections ─────────────────────────
 def heading(text):
-    end = 16 + text_w("> " + text, 22, True, 3) + 6
-    pill_w = end + 24
-    return svg(800, 44,
-               f'<rect x="1" y="3" width="{pill_w:.0f}" height="38" rx="8" fill="{CARD}" stroke="{BORDER}" stroke-width="2"/>'
-               f'<text x="14" y="30" {PIX} font-size="22" font-weight="bold" letter-spacing="3" fill="{GREEN}">&gt; {escape(text)}</text>'
-               f'<g class="bl"><rect x="{end:.1f}" y="12" width="12" height="20" fill="{GREEN}"/></g>'
-               f'<line x1="{pill_w+14:.1f}" y1="22" x2="798" y2="22" stroke="{BORDER}" stroke-width="2" stroke-dasharray="4 6"/>',
-               ".bl{animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}")
+    end = 4 + text_w("> " + text, 22, True, 3) + 6
+    css = (".bl{animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}"
+           "@media (prefers-color-scheme: light){.ht{fill:#1a7f37}.hb{fill:#1a7f37}.hl{stroke:#d0d7de}}")
+    return svg(800, 40,
+               f'<text class="ht" x="2" y="28" {PIX} font-size="22" font-weight="bold" letter-spacing="3" fill="{GREEN}">&gt; {escape(text)}</text>'
+               f'<g class="bl"><rect class="hb" x="{end:.1f}" y="10" width="12" height="20" fill="{GREEN}"/></g>'
+               f'<line class="hl" x1="{end+28:.1f}" y1="22" x2="798" y2="22" stroke="{BORDER}" stroke-width="2" stroke-dasharray="4 6"/>',
+               css)
 
 def stats(d):
-    items = [(d["commits"], "COMMITS"), (d["prs"], "PULL REQS"), (d["stars"], "STARS"), (d["repos"], "REPOS")]
+    items = [(d["commits"], "COMMITS"), (d["prs"], "PULL REQS"), (d["stars"], "STARS"), (f'{d["best"]}D', "BEST STREAK")]
     b = [f'<rect x="1" y="1" width="798" height="98" rx="12" fill="{CARD}" stroke="{BORDER}" stroke-width="2"/>']
     for i, (v, l) in enumerate(items):
         x = 28 + i * 195
@@ -306,16 +298,19 @@ def stats(d):
                  f'<text x="{x}" y="84" {PIX} font-size="14" letter-spacing="2" fill="{MUTE}">{l}</text></g>')
     return svg(800, 100, "".join(b), ".rise{animation:rise .6s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}")
 
-def sprite(name, x, y, cell=9):
+def sprite(name, x, y, box=81):
     h = hashlib.md5(name.encode()).digest()
     pal = ["#3fb950", "#58a6ff", "#e3b341", "#f778ba", "#a371f7", "#ff7b72"]
     col = pal[h[0] % len(pal)]
-    o = [f'<rect x="{x}" y="{y}" width="{cell*9}" height="{cell*9}" rx="6" fill="{col}" fill-opacity="0.22"/>']
+    cell = max(4, (box - 18) // 9)
+    ox = x + (box - 9 * cell) // 2
+    oy = y + (box - 8 * cell) // 2
+    o = [f'<rect x="{x}" y="{y}" width="{box}" height="{box}" rx="8" fill="{col}" fill-opacity="0.18"/>']
     for r in range(8):
         for c in range(4):
             if (h[1 + r] >> c) & 1 or (r in (2, 3) and c == 0):
                 for cc in (c, 8 - c):
-                    o.append(f'<rect x="{x+cc*cell}" y="{y+r*cell+cell//2}" width="{cell}" height="{cell}" fill="{col}"/>')
+                    o.append(f'<rect x="{ox+cc*cell}" y="{oy+r*cell}" width="{cell}" height="{cell}" fill="{col}"/>')
     return f'<g class="fl" style="animation-delay:{(h[9]%30)/10}s"><g shape-rendering="crispEdges">{"".join(o)}</g></g>'
 
 def wrap(t, n=34, k=3):
@@ -332,20 +327,20 @@ def wrap(t, n=34, k=3):
 
 def _project_card_body(name, desc, stars, lang, x=0, y=0, delay=0.0):
     b = [f'<g class="rise" style="animation-delay:{delay:.2f}s"><rect x="{x+1}" y="{y+1}" width="392" height="136" rx="12" fill="{CARD}" stroke="{BORDER}" stroke-width="2"/>',
-         sprite(name, x + 20, y + 20),
-         f'<text x="{x+118}" y="{y+36}" {PIX} font-size="16" font-weight="bold" fill="{TXT}">{escape(name)}</text>']
-    for j, ln in enumerate(wrap(desc)):
-        b.append(f'<text x="{x+118}" y="{y+60+j*16}" font-size="12" fill="{MUTE}">{escape(ln)}</text>')
-    b.append(f'<polygon transform="translate({x+20},{y+104})" points="8,0 10,5.5 16,6 11.5,9.8 13,15.5 8,12.3 3,15.5 4.5,9.8 0,6 6,5.5" fill="{GREEN}"/>'
-             f'<text x="{x+42}" y="{y+118}" font-size="16" fill="{GREEN}">{stars}</text>')
+         sprite(name, x + 18, y + 18, 76),
+         f'<text x="{x+110}" y="{y+36}" {PIX} font-size="16" font-weight="bold" fill="{TXT}">{escape(name)}</text>']
+    for j, ln in enumerate(wrap(desc, 35, 3)):
+        b.append(f'<text x="{x+110}" y="{y+58+j*16}" font-size="12" fill="{MUTE}">{escape(ln)}</text>')
+    b.append(f'<polygon transform="translate({x+18},{y+106})" points="8,0 10,5.5 16,6 11.5,9.8 13,15.5 8,12.3 3,15.5 4.5,9.8 0,6 6,5.5" fill="{GREEN}"/>'
+             f'<text x="{x+40}" y="{y+120}" font-size="15" fill="{GREEN}">{stars}</text>')
     if lang:
-        b.append(f'<circle cx="{x+250}" cy="{y+113}" r="6" fill="{LANGS.get(lang, "#8b949e")}"/>'
-                 f'<text x="{x+263}" y="{y+118}" font-size="13" fill="{MUTE}">{escape(lang)}</text>')
+        b.append(f'<circle cx="{x+246}" cy="{y+115}" r="5.5" fill="{LANGS.get(lang, "#8b949e")}"/>'
+                 f'<text x="{x+258}" y="{y+119}" font-size="13" fill="{MUTE}">{escape(lang)}</text>')
     b.append('</g>')
     return "".join(b)
 
 _PROJ_CSS = (".rise{animation:rise .6s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}"
-             ".fl{animation:fl 3s ease-in-out infinite alternate}@keyframes fl{from{transform:translateY(0)}to{transform:translateY(-4px)}}")
+             ".fl{animation:fl 3s ease-in-out infinite alternate}@keyframes fl{from{transform:translateY(0)}to{transform:translateY(-3px)}}")
 
 def project_card(item, delay=0.0):
     name, desc, stars, lang = item
@@ -383,15 +378,15 @@ def activity(d):
     return svg(800, 208, "".join(b), ".c{animation:cf .5s ease-out both}@keyframes cf{from{opacity:0}to{opacity:1}}"
                ".now{animation:np 1.4s ease-in-out infinite alternate}@keyframes np{from{opacity:.15}to{opacity:1}}")
 
-def typing(lines, slot=3.6, size=16):
-    """Pure-CSS typewriter banner using Silkscreen metrics (works across Safari/Chrome/Firefox & reduced motion)."""
+def typing(lines, slot=3.6, size=18):
+    """Pure-CSS typewriter bar in monospace with true lowercase and cross-browser support."""
+    cw = size * 0.6
     N = len(lines); S = 100.0 / N; dur = slot * N
     css = [".bl{animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:.2}}"]
-    body = [f'<rect x="1" y="1" width="798" height="46" rx="10" fill="{CARD}" stroke="{BORDER}" stroke-width="2"/>']
+    body = [f'<rect x="1" y="1" width="798" height="44" rx="10" fill="{CARD}" stroke="{BORDER}" stroke-width="2"/>']
     rm_extra = [".cur,.csr{display:none!important}.tl0{opacity:1!important}"]
     for i, t in enumerate(lines):
-        ws = _prefix_steps(t, size, True)
-        tw = ws[-1]; W = tw + 6; x0 = (800 - tw) / 2
+        n = len(t); tw = n * cw; W = tw + 8; x0 = (800 - tw) / 2
         p_on = 0.0 if i == 0 else i * S + S * 0.02
         p_type_start = i * S + S * 0.02
         p_typed = i * S + S * 0.45
@@ -401,26 +396,26 @@ def typing(lines, slot=3.6, size=16):
         else:
             rm_extra.append(f".tl{i}{{opacity:0!important}}")
             css.append(f".tl{i}{{opacity:0;animation:tl{i} {dur:.2f}s steps(1,end) infinite}}@keyframes tl{i}{{0%{{opacity:0}}{p_on:.2f}%{{opacity:1}}{p_off:.2f}%{{opacity:0}}100%{{opacity:0}}}}")
-        cur_kf, csr_kf = [], []
-        if i > 0:
+        cur_kf = ["0%{transform:scaleX(1)}"] if i > 0 else []
+        csr_kf = ["0%{transform:translateX(0px)}"] if i > 0 else []
+        if i == 0:
             cur_kf.append("0%{transform:scaleX(1)}")
             csr_kf.append("0%{transform:translateX(0px)}")
-        n = len(t)
         for k in range(n + 1):
             pk = p_type_start + k * (p_typed - p_type_start) / n
-            sx = 0.0 if k == n else max(0.0, 1.0 - ws[k] / W)
+            sx = 0.0 if k == n else max(0.0, 1.0 - (k * cw) / W)
             cur_kf.append(f"{pk:.2f}%{{transform:scaleX({sx:.4f})}}")
-            csr_kf.append(f"{pk:.2f}%{{transform:translateX({ws[k]:.1f}px)}}")
+            csr_kf.append(f"{pk:.2f}%{{transform:translateX({k*cw+2:.1f}px)}}")
         cur_kf.append(f"{p_off:.2f}%{{transform:scaleX(1)}}100%{{transform:scaleX(1)}}")
         csr_kf.append(f"{p_off:.2f}%{{transform:translateX(0px)}}100%{{transform:translateX(0px)}}")
-        css.append(f".cur{i}{{transform-box:view-box;transform-origin:{x0+W:.1f}px 24px;animation:cur{i} {dur:.2f}s steps(1,end) infinite}}@keyframes cur{i}{{{''.join(cur_kf)}}}")
+        css.append(f".cur{i}{{transform-box:view-box;transform-origin:{x0+W:.1f}px 23px;animation:cur{i} {dur:.2f}s steps(1,end) infinite}}@keyframes cur{i}{{{''.join(cur_kf)}}}")
         css.append(f".csr{i}{{animation:csr{i} {dur:.2f}s steps(1,end) infinite}}@keyframes csr{i}{{{''.join(csr_kf)}}}")
         body.append(f'<g class="tl{i}">'
-                    f'<text x="{x0:.1f}" y="30" {PIX} font-size="{size}" font-weight="bold" fill="{GREEN}" xml:space="preserve">{escape(t)}</text>'
-                    f'<rect class="cur cur{i}" x="{x0:.1f}" y="10" width="{W:.1f}" height="28" fill="{CARD}"/>'
+                    f'<text x="{x0:.1f}" y="29" font-size="{size}" font-weight="bold" fill="{GREEN}" xml:space="preserve">{escape(t)}</text>'
+                    f'<rect class="cur cur{i}" x="{x0:.1f}" y="10" width="{W:.1f}" height="26" fill="{CARD}"/>'
                     f'<g class="csr csr{i}"><g class="bl"><rect x="{x0:.1f}" y="12" width="10" height="22" fill="{GREEN}"/></g></g>'
                     f'</g>')
-    return svg(800, 48, "".join(body), "".join(css), "".join(rm_extra))
+    return svg(800, 46, "".join(body), "".join(css), "".join(rm_extra))
 
 def focus():
     h = 24 + len(FOCUS) * 36 + 10
@@ -436,25 +431,23 @@ def focus():
 
 def about(d):
     cmd = f"{SIGN_TEXT.lower()}@kali:~$ cat about_me.txt"
-    size = 13; x0 = 28
-    ws = _prefix_steps(cmd, size, True)
-    tw = ws[-1]; W = tw + 6; n = len(cmd)
-    cur_kf = "".join(f"{k*100/n:.1f}%{{transform:scaleX({0.0 if k == n else max(0.0, 1.0 - ws[k] / W):.4f})}}" for k in range(n + 1))
-    csr_kf = "".join(f"{k*100/n:.1f}%{{transform:translateX({ws[k]:.1f}px)}}" for k in range(n + 1))
+    size = 15; cw = 9.0; x0 = 28; n = len(cmd); tw = n * cw; W = tw + 8
+    cur_kf = "".join(f"{k*100/n:.1f}%{{transform:scaleX({0.0 if k == n else max(0.0, 1.0 - (k * cw) / W):.4f})}}" for k in range(n + 1))
+    csr_kf = "".join(f"{k*100/n:.1f}%{{transform:translateX({k*cw+3:.1f}px)}}" for k in range(n + 1))
     css = (".rise{animation:rise .45s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}"
            ".bl{animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}"
            ".pulse{transform-box:fill-box;transform-origin:center;animation:pu 1.6s ease-in-out infinite}@keyframes pu{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.7);opacity:.35}}"
            ".scan{animation:sc 3.2s linear infinite}@keyframes sc{from{transform:translateY(-6px)}to{transform:translateY(162px)}}"
-           f".cur{{transform-box:view-box;transform-origin:{x0+W:.1f}px 74px;animation:cur .85s steps(1,end) forwards}}@keyframes cur{{{cur_kf}}}"
-           f".csr{{animation:csr .85s steps(1,end) forwards}}@keyframes csr{{{csr_kf}}}")
-    rm_extra = f".cur{{display:none!important}}.csr{{transform:translateX({tw+2:.1f}px)!important}}"
+           f".cur{{transform-box:view-box;transform-origin:{x0+W:.1f}px 74px;animation:cur .9s steps(1,end) forwards}}@keyframes cur{{{cur_kf}}}"
+           f".csr{{animation:csr .9s steps(1,end) forwards}}@keyframes csr{{{csr_kf}}}")
+    rm_extra = f".cur{{display:none!important}}.csr{{transform:translateX({tw+3:.1f}px)!important}}"
     b = [f'<rect x="1" y="1" width="798" height="338" rx="12" fill="{CARD}" stroke="{BORDER}" stroke-width="2"/>',
          f'<path d="M1 40H799" stroke="{BORDER}" stroke-width="2"/>',
          '<circle cx="24" cy="21" r="6" fill="#ff5f56"/><circle cx="44" cy="21" r="6" fill="#ffbd2e"/><circle cx="64" cy="21" r="6" fill="#27c93f"/>',
          f'<text x="400" y="26" text-anchor="middle" font-size="13" fill="{MUTE}">{USERNAME}@kali: ~/about</text>',
          '<defs><clipPath id="av"><rect x="600" y="62" width="160" height="160" rx="10"/></clipPath></defs>',
-         f'<text x="{x0}" y="80" {PIX} font-size="{size}" font-weight="bold" fill="{GREEN}" xml:space="preserve">{escape(cmd)}</text>',
-         f'<rect class="cur" x="{x0}" y="62" width="{W:.1f}" height="26" fill="{CARD}"/>',
+         f'<text x="{x0}" y="80" font-size="{size}" font-weight="bold" fill="{GREEN}" xml:space="preserve">{escape(cmd)}</text>',
+         f'<rect class="cur" x="{x0}" y="62" width="{W:.1f}" height="24" fill="{CARD}"/>',
          f'<g class="csr"><g class="bl"><rect x="{x0}" y="66" width="9" height="16" fill="{GREEN}"/></g></g>']
     rows = list(ABOUT_ROWS) + [("working on", d.get("latest", ""))]
     for i, (k, v) in enumerate(rows):
@@ -464,8 +457,9 @@ def about(d):
     y = 118 + len(rows) * 30
     b.append(f'<g class="rise" style="animation-delay:{0.18+len(rows)*0.08:.2f}s"><text x="28" y="{y}" font-size="15" fill="{GREEN}">status</text>'
              f'<circle class="pulse" cx="177" cy="{y-5}" r="5" fill="{GREEN}"/><text x="192" y="{y}" font-size="15" fill="{TXT}">{escape(STATUS)}</text></g>')
+    b.append(f'<path d="M28 264H568" stroke="{BORDER}" stroke-width="1"/>')
     # chips
-    x, cy = 28, 292
+    x, cy = 28, 280
     for i, (label, col) in enumerate(CHIPS):
         w = len(label) * 8 + 34
         if x + w > 570:
@@ -484,7 +478,7 @@ def about(d):
         f'{d["stars"]} {"star" if d["stars"] == 1 else "stars"}',
     ]):
         b.append(f'<text class="rise" style="animation-delay:{0.25+i*0.08:.2f}s" x="680" y="{250+i*20}" text-anchor="middle" font-size="13" fill="{MUTE}">{escape(t)}</text>')
-    H = cy + 46
+    H = cy + 44
     b[0] = f'<rect x="1" y="1" width="798" height="{H-2}" rx="12" fill="{CARD}" stroke="{BORDER}" stroke-width="2"/>'
     return svg(800, H, "".join(b), css, rm_extra)
 
@@ -497,14 +491,10 @@ def update_readme_projects(d):
     start, end = "<!-- PROJECTS:START -->", "<!-- PROJECTS:END -->"
     if start not in readme or end not in readme:
         return
-    links = []
-    for i, (name, _, _, _) in enumerate(d["projects"][:4]):
-        url = f"https://github.com/{USERNAME}/{name}"
-        links.append(f'  <a href="{url}"><img src="assets/project-{i}.svg" alt="{escape(name)}" width="49%"></a>')
-    rows = []
-    for k in range(0, len(links), 2):
-        rows.append('<p align="center">\n' + "\n".join(links[k:k + 2]) + "\n</p>")
-    block = f"{start}\n" + "\n".join(rows) + f"\n{end}"
+    links = [f'<a href="https://github.com/{USERNAME}/{name}"><img src="assets/project-{i}.svg" alt="{escape(name)}" width="49%"></a>'
+             for i, (name, _, _, _) in enumerate(d["projects"][:4])]
+    rows = [" ".join(links[k:k + 2]) for k in range(0, len(links), 2)]
+    block = f'{start}\n<p align="center">\n  ' + "<br>\n  ".join(rows) + f'\n</p>\n{end}'
     updated = re.sub(f"{re.escape(start)}.*?{re.escape(end)}", lambda _: block, readme, flags=re.DOTALL)
     if updated != readme:
         with open("README.md", "w", encoding="utf-8") as f:
