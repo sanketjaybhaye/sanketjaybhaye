@@ -201,8 +201,11 @@ def room():
 """
     n = len(TERMINAL[:5]); T = 14
     for i in range(n):
-        t = 4 + i * 14
-        css += f".ln{i}{{opacity:0;animation:l{i} {T}s steps(1) infinite}}@keyframes l{i}{{0%{{opacity:0}}{t}%{{opacity:1}}96%{{opacity:0}}100%{{opacity:0}}}}"
+        t = 0 if i == 0 else 2 + i * 13
+        if t == 0:
+            css += f".ln0{{animation:l0 {T}s steps(1) infinite}}@keyframes l0{{0%{{opacity:1}}96%{{opacity:0}}100%{{opacity:0}}}}"
+        else:
+            css += f".ln{i}{{opacity:0;animation:l{i} {T}s steps(1) infinite}}@keyframes l{i}{{0%{{opacity:0}}{t}%{{opacity:1}}96%{{opacity:0}}100%{{opacity:0}}}}"
     defs = (f'<defs><radialGradient id="gl"><stop offset="0" stop-color="#ffd966" stop-opacity=".55"/><stop offset="1" stop-color="#ffd966" stop-opacity="0"/></radialGradient>'
             f'<clipPath id="win"><rect x="{9*U}" y="{15*U}" width="{22*U}" height="{17*U}"/></clipPath>'
             f'<clipPath id="scr"><rect x="{41*U}" y="{20*U}" width="{22*U}" height="{8*U}"/></clipPath></defs>')
@@ -229,11 +232,6 @@ def room():
         x += 2 + (i % 2)
     bg.append(R(73, 28, 23, 1, "#6b4a35") + R(73, 29, 23, 1, "#4a3224"))
     bg.append(R(86, 25, 5, 3, "#8b949e") + R(87, 24, 3, 1, "#8b949e"))
-    bg.append('<g class="sway">')
-    for (ptx, pty, w, h) in [(18, 28, 3, 1), (21, 26, 4, 1), (19, 24, 2, 1), (22, 24, 3, 1), (20, 22, 2, 1)]:
-        bg.append(R(ptx, pty, w, h, "#3fa34d"))
-    bg.append(R(21, 24, 1, 10, "#2e7d3a") + '</g>')
-    bg.append(R(18, 34, 7, 1, "#c2742b") + R(19, 35, 5, 3, "#a35a1f"))
     bg.append(R(61, 25, 2, 10, "#2c3340") + R(52, 34, 10, 1, "#2c3340") + R(56, 35, 1, 3, "#1f2530") + R(53, 38, 7, 1, "#1f2530"))
     bg.append(R(33, 31, 38, 1, "#8a5a3b") + R(33, 32, 38, 1, "#5e3d28"))
     bg.append(R(35, 33, 1, 4, "#5e3d28") + R(68, 33, 1, 4, "#5e3d28"))
@@ -258,6 +256,12 @@ def room():
     fg.append('</g>')
     fg.append(R(19, 15, 1, 17, "#0b0f14") + R(9, 23, 22, 1, "#0b0f14"))
     fg.append(R(7, 33, 26, 1, "#6b4a35") + R(7, 34, 26, 1, "#4a3224"))
+    # plant (swaying) in foreground so it sits in front of the window
+    fg.append('<g class="sway">')
+    for (ptx, pty, w, h) in [(18, 28, 3, 1), (21, 26, 4, 1), (19, 24, 2, 1), (22, 24, 3, 1), (20, 22, 2, 1)]:
+        fg.append(R(ptx, pty, w, h, "#3fa34d"))
+    fg.append(R(21, 24, 1, 10, "#2e7d3a") + '</g>')
+    fg.append(R(18, 34, 7, 1, "#c2742b") + R(19, 35, 5, 3, "#a35a1f"))
     # lamp glow + lamp + monitor + steam
     fg.append(f'<ellipse class="glow" cx="{36*U}" cy="{25*U}" rx="{9*U}" ry="{8*U}" fill="url(#gl)"/>')
     fg.append(R(40, 19, 24, 10, "#2f3542") + R(41, 20, 22, 8, "#0b1a12"))
@@ -361,13 +365,15 @@ def activity(d):
         idx = i - (26 * 7 - len(days))
         n = days[idx][1] if 0 <= idx < len(days) else 0
         s = 0 if n == 0 else 1 if n < 2 else 2 if n < 4 else 3 if n < 7 else 4
-        b.append(f'<rect class="c" style="animation-delay:{w*0.03:.2f}s" x="{30+w*13}" y="{26+r*19}" width="11" height="15" rx="2" fill="{shades[s]}"/>')
+        b.append(f'<rect class="c" style="animation-delay:{w*0.03:.2f}s" x="{38+w*13}" y="{26+r*19}" width="11" height="15" rx="2" fill="{shades[s]}"/>')
         if idx == len(days) - 1:
-            b.append(f'<rect class="now" x="{29+w*13}" y="{25+r*19}" width="13" height="17" rx="3" fill="none" stroke="{GREEN}" stroke-width="2"/>')
-    b.append(f'<text x="30" y="182" font-size="11" fill="{MUTE}">Less</text>')
+            b.append(f'<rect class="now" x="{37+w*13}" y="{25+r*19}" width="13" height="17" rx="3" fill="none" stroke="{GREEN}" stroke-width="2"/>')
+    for r, lbl in ((1, "Mon"), (3, "Wed"), (5, "Fri")):
+        b.append(f'<text x="12" y="{37+r*19}" font-size="9" fill="{MUTE}">{lbl}</text>')
+    b.append(f'<text x="38" y="182" font-size="11" fill="{MUTE}">Less</text>')
     for i, c in enumerate(shades):
-        b.append(f'<rect x="{64+i*15}" y="172" width="11" height="11" rx="2" fill="{c}"/>')
-    b.append(f'<text x="144" y="182" font-size="11" fill="{MUTE}">More</text>')
+        b.append(f'<rect x="{72+i*15}" y="172" width="11" height="11" rx="2" fill="{c}"/>')
+    b.append(f'<text x="152" y="182" font-size="11" fill="{MUTE}">More</text>')
     cur, best = d["current"], d["best"]
     metrics = [("CURRENT STREAK", f'{cur} {"day" if cur == 1 else "days"}'),
                ("BEST STREAK", f'{best} {"day" if best == 1 else "days"}'),
@@ -384,7 +390,7 @@ def typing(lines, slot=3.6, size=18):
     N = len(lines); S = 100.0 / N; dur = slot * N
     css = [".bl{animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:.2}}"]
     body = [f'<rect x="1" y="1" width="798" height="44" rx="10" fill="{CARD}" stroke="{BORDER}" stroke-width="2"/>']
-    rm_extra = [".cur,.csr{display:none!important}.tl0{opacity:1!important}"]
+    rm_extra = [f".cur{{display:none!important}}.tl0{{opacity:1!important}}.csr0{{transform:translateX({len(lines[0])*cw+2:.1f}px)!important}}"]
     for i, t in enumerate(lines):
         n = len(t); tw = n * cw; W = tw + 8; x0 = (800 - tw) / 2
         p_on = 0.0 if i == 0 else i * S + S * 0.02
