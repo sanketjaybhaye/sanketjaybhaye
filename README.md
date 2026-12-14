@@ -2,8 +2,6 @@
 
 <img src="assets/tagline.svg" alt="Typing tagline" width="100%">
 
-<p><sub>The monitor shows what I'm hacking on; the shelf holds a book for each language I use. The window runs a day/night cycle.</sub></p>
-
 <img src="assets/h-about.svg" alt="About" width="100%">
 
 <img src="assets/about.svg" alt="About sanket: ethical hacker and CS student" width="100%">
